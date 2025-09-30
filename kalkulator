@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Kalkulator & Konversi Uang</title>
+<style>
+  body {
+    margin: 0;
+    padding: 0;
+    font-family: Arial, sans-serif;
+    transition: background-color 1s ease;
+  }
+  .calculator {
+    width: 280px;
+    margin: 40px auto;
+    border: 1px solid #ccc;
+    border-radius: 12px;
+    padding: 15px;
+    background: rgba(255, 255, 255, 0.85);
+    box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+  }
+  .display {
+    width: 100%;
+    height: 40px;
+    margin-bottom: 10px;
+    text-align: right;
+    padding: 5px;
+    font-size: 20px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    background: #fff;
+  }
+  .buttons {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    grid-gap: 5px;
+  }
+  .button {
+    padding: 10px;
+    text-align: center;
+    font-size: 18px;
+    cursor: pointer;
+    border: none;
+    border-radius: 6px;
+    user-select: none;
+    color: white;
+    font-weight: bold;
+  }
+  .button:hover {
+    opacity: 0.8;
+  }
+
+  /* Warna tombol */
+  .num { background-color: #3498db; }     /* angka */
+  .op { background-color: #e67e22; }      /* operator */
+  .eq { background-color: #27ae60; }      /* = */
+  .clr { background-color: #e74c3c; }     /* C */
+  .dot { background-color: #9b59b6; }     /* titik */
+</style>
+</head>
+<body>
+
+<div class="calculator">
+  <!-- Kalkulator -->
+  <input type="text" class="display" id="display" disabled>
+  <div class="buttons">
+    <div class="button num" onclick="appendToDisplay('7')">7</div>
+    <div class="button num" onclick="appendToDisplay('8')">8</div>
+    <div class="button num" onclick="appendToDisplay('9')">9</div>
+    <div class="button op" onclick="appendToDisplay('/')">/</div>
+
+    <div class="button num" onclick="appendToDisplay('4')">4</div>
+    <div class="button num" onclick="appendToDisplay('5')">5</div>
+    <div class="button num" onclick="appendToDisplay('6')">6</div>
+    <div class="button op" onclick="appendToDisplay('*')">*</div>
+
+    <div class="button num" onclick="appendToDisplay('1')">1</div>
+    <div class="button num" onclick="appendToDisplay('2')">2</div>
+    <div class="button num" onclick="appendToDisplay('3')">3</div>
+    <div class="button op" onclick="appendToDisplay('-')">-</div>
+
+    <div class="button num" onclick="appendToDisplay('0')">0</div>
+    <div class="button dot" onclick="appendToDisplay('.')">.</div>
+    <div class="button eq" onclick="calculate()">=</div>
+    <div class="button op" onclick="appendToDisplay('+')">+</div>
+
+    <div class="button clr" onclick="clearDisplay()" style="grid-column: span 4;">C</div>
+  </div>
+
+  <!-- Konversi Uang -->
+  <div class="converter">
+    <h3 style="text-align:center; font-size:18px; margin-bottom:8px;">Konversi Uang</h3>
+    <select id="conversionType">
+      <option value="idrToUsd">Rupiah → Dollar (Rp → $)</option>
+      <option value="usdToIdr">Dollar → Rupiah ($ → Rp)</option>
+    </select>
+    <button onclick="convertMoney()">Konversi</button>
+  </div>
+
+  <!-- Riwayat -->
+  <div class="history" id="history">
+    <h3>Riwayat</h3>
+    <div id="historyList"></div>
+  </div>
+</div>
+
+<script>
+  const display = document.getElementById('display');
+  const historyList = document.getElementById('historyList');
+
+  function speak(text) {
+    let utterance = new SpeechSynthesisUtterance(text);
+    utterance.lang = "id-ID";
+    window.speechSynthesis.speak(utterance);
+  }
+
+  function appendToDisplay(value) {
+    display.value += value;
+    speak(value);
+  }
+
+  function clearDisplay() {
+    display.value = '';
+    speak("hapus");
+  }
+
+  function calculate() {
+    try {
+      let expression = display.value;
+      let result = eval(expression);
+      display.value = result;
+      addToHistory(expression + " = " + result);
+      speak("Hasilnya adalah " + result);
+    } catch (error) {
+      display.value = 'Error';
+      speak("Terjadi kesalahan");
+    }
+  }
+
+  function convertMoney() {
+    let amount = parseFloat(display.value);
+    if (isNaN(amount)) {
+      display.value = "Input Salah";
+      speak("Input salah");
+      return;
+    }
+
+    let type = document.getElementById("conversionType").value;
+    let rate = 15500;
+    let resultText = "";
+
+    if (type === "idrToUsd") {
+      let result = (amount / rate).toFixed(2);
+      resultText = amount + " Rupiah menjadi " + result + " Dollar";
+      display.value = result + " $";
+      speak(resultText);
+    } else if (type === "usdToIdr") {
+      let result = (amount * rate).toFixed(0);
+      resultText = amount + " Dollar menjadi " + result + " Rupiah";
+      display.value = result + " Rp";
+      speak(resultText);
+    }
+
+    addToHistory(resultText);
+  }
+
+  function addToHistory(entry) {
+    let div = document.createElement("div");
+    div.className = "history-entry";
+    div.textContent = entry;
+    historyList.prepend(div);
+  }
+
+  function getRandomColor() {
+    let letters = "0123456789ABCDEF";
+    let color = "#";
+    for (let i = 0; i < 6; i++) {
+      color += letters[Math.floor(Math.random() * 16)];
+    }
+    return color;
+  }
+  setInterval(() => {
+    document.body.style.backgroundColor = getRandomColor();
+  }, 3000);
+</script>
+
+</body>
+</html>
